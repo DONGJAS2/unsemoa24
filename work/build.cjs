@@ -1,0 +1,89 @@
+const fs=require('node:fs'),path=require('node:path');
+const preview=process.argv.includes('--preview');
+const base=preview?'https://dongjas2.github.io/unsemoa24/':'https://unsemoa24.com/';
+const dir=preview?'_site':'public';
+const read=name=>fs.readFileSync('work/'+name+'.js','utf8');
+const zodiac=new Function(read('zodiac')+';return ZODIACS')();
+const put=(file,text)=>fs.writeFileSync(path.join(dir,file),text);
+fs.mkdirSync(dir,{recursive:true});
+fs.cpSync('site',dir,{recursive:true});
+put('fortune.js',['calendar','year','months','zodiac','today','save','main'].map(read).join('\n;\n'));
+const glyphs={
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',
+ next:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ arrow:'<path d="m9 6 6 6-6 6"/>'
+};
+const icon=key=>'<svg aria-hidden="true" class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+glyphs[key]+'</svg>';
+const img=i=>'<span class="face" aria-hidden="true" style="background-position:'+(i%4)*100/3+'% '+Math.floor(i/4)*50+'%"></span>';
+const flower='<img src="./plum.svg" alt="" width="22" height="22">';
+const logo='<a class="brand" href="./">'+flower+'운세모아<span>24</span></a>';
+const cardList=(chosen=-1)=>`<section class="wheel wrap" id="zodiac" aria-labelledby="animals"><div class="sectionTitle"><h2 id="animals">${flower}띠별 운세</h2><button type="button" class="find">내 띠 찾기 ${icon('arrow')}</button></div><div class="zoo">${zodiac.map((z,i)=>`<a class="animal" href="./${z.slug}.html" ${chosen===i?'aria-current="page"':''}>${img(i)}${z.animal}띠</a>`).join('')}</div></section>`;
+const hours=['자시 (23:00 ~ 00:59)','축시 (01:00 ~ 02:59)','인시 (03:00 ~ 04:59)','묘시 (05:00 ~ 06:59)','진시 (07:00 ~ 08:59)','사시 (09:00 ~ 10:59)','오시 (11:00 ~ 12:59)','미시 (13:00 ~ 14:59)','신시 (15:00 ~ 16:59)','유시 (17:00 ~ 18:59)','술시 (19:00 ~ 20:59)','해시 (21:00 ~ 22:59)'];
+const input=(find=false)=>`
+<div class="rowLabel"><label for="birth">생년월일</label>
+<div class="switch" role="group" aria-label="달력 선택"><button type="button" data-cal="solar" aria-pressed="true">양력</button><button type="button" data-cal="lunar" aria-pressed="false">음력</button><button type="button" data-cal="leap" aria-pressed="false">윤달</button></div></div>
+<div class="field">${icon('calendar')}<input id="birth" required inputmode="numeric" maxlength="14" placeholder="예) 1998. 05. 21" autocomplete="off" aria-describedby="warning"></div>
+${find?'':`<div class="rowLabel"><label for="hour">태어난 시간 <span>선택</span></label></div><div class="field time">${icon('clock')}<select id="hour"><option value="0">시간 모름</option>${hours.map((h,i)=>'<option value="'+(i+1)+'">'+h+'</option>').join('')}</select></div>`}
+<div role="alert" id="warning"></div>`;
+const dialog=`<dialog id="lookup" aria-labelledby="lookupTitle"><button class="close" aria-label="닫기" type="button">×</button><h2 id="lookupTitle">내 띠 찾기</h2><p>설날을 기준으로 태어난 해의 띠를 찾아드려요.</p><form autocomplete="off" novalidate>${input(true).replaceAll('birth','queryDate').replaceAll('warning','queryError')}<button class="cta">내 띠 확인하기 ${icon('next')}</button></form><div id="found" role="status"></div></dialog>`;
+const urls=[];
+function page(key,title,desc,body,category){
+ const url=base+(key==='index'?'':key+'.html');
+ urls.push(url);
+ const nav=[['./','신년운세'],['./today.html','오늘의 운세'],[key==='index'?'#zodiac':'./#zodiac','띠별 운세']];
+ put(key+'.html',`<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title} | 운세모아24</title>
+<meta name="description" content="${desc}"><meta name="theme-color" content="#fffaf0">
+${preview?'<meta name="robots" content="noindex,nofollow">':'<meta name="google-adsense-account" content="ca-pub-9264947296424606">'}
+<link rel="canonical" href="${url}"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="website"><meta property="og:title" content="${title} | 운세모아24"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${base}sunrise.webp">
+<link rel="icon" href="./plum.svg" type="image/svg+xml"><link rel="preload" href="./heading.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="./style.css">
+<script defer src="./fortune.js"></script></head>
+<body data-page="${key}">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header><div class="wrap head">${logo}<nav aria-label="주 메뉴">${nav.map(([href,name],i)=>`<a href="${href}" ${category===i?'aria-current="page"':''}>${name}</a>`).join('')}</nav><button type="button" class="share" aria-label="사이트 공유하기">${icon('share')}<span>공유하기</span></button></div></header>
+<main id="content">${body}</main>
+<footer><div class="wrap"><div>${logo}<a href="./about.html">서비스 소개</a><a href="./privacy.html">개인정보 안내</a></div><p>운세는 재미와 자기 성찰을 위한 창작 콘텐츠예요. 중요한 결정은 충분한 정보를 바탕으로 내려 주세요.</p><small>© 운세모아24</small></div></footer>
+${dialog}<dialog id="shareBox" aria-labelledby="shareTitle"><button class="close" aria-label="닫기">×</button><h2 id="shareTitle">공유하기</h2><p>아래 내용을 복사해 원하는 곳에 붙여 넣으세요.</p><textarea readonly aria-label="공유할 내용" rows="6"></textarea><button class="cta copy">복사하기</button></dialog>
+<div id="toast" role="status"></div></body></html>`);
+}
+const questions=[
+ ['2027년은 무슨 띠의 해인가요?', '2027년은 정미년(丁未年), 붉은 양의 해예요. 이곳에서는 음력 설날인 2월 7일을 띠가 바뀌는 날로 정했어요. 2027년 2월 6일에 태어나면 말띠, 7일에 태어나면 양띠로 나와요. 입춘을 기준으로 보는 방식과 다를 수 있어요.'],
+ ['양력과 음력 중 무엇을 선택해야 하나요?', '평소 사용하는 생일이 양력이면 양력을 선택하세요. 음력 생일은 평달이면 음력, 윤달에 태어났다면 윤달을 선택해요. 예를 들어 음력 2025년 윤6월 1일은 양력 2025년 7월 25일과 같아요. 생년월일은 1900년부터 오늘까지 입력할 수 있어요.'],
+ ['태어난 시간을 몰라도 볼 수 있나요?', '네. 시간 모름으로 두면 생년월일만으로 풀이해요. 시간을 아는 경우에는 태어난 시각이 포함된 두 시간 단위를 골라 주세요. 밤 11시에 태어났어도 생일은 그대로 입력해요.'],
+ ['운세는 어떻게 정해지나요?', '입력한 생일을 양력으로 통일하고 시간대와 함께 사용해 미리 쓴 이야기와 조언을 조합해요. 신년운세는 같은 정보로 다시 보면 같은 결과가 나오고, 오늘의 운세는 한국 시간 자정에 바뀌어요. 전통 명리학의 사주팔자를 계산하는 서비스는 아니에요.'],
+ ['친구에게 공유하면 생일도 보이나요?', '결과 공유에는 운세 제목과 짧은 풀이, 사이트 주소만 담겨요. 생년월일이나 태어난 시간은 주소와 공유 문구에 포함되지 않아요.']
+];
+const faq=`<section class="faq wrap"><h2>자주 묻는 질문</h2>${questions.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`;
+for (const today of [false,true]){
+ const hero=`<section class="hero"><div class="wrap inner"><div class="intro"><div class="over"><span></span>${today?'<time id="dayLabel">하루의 시작</time>':'정미년 · 붉은 양의 해'}</div>
+ <h1>${today?'오늘의 운세':'<em>2027</em> 신년운세'}<b aria-hidden="true">福</b></h1>
+ <p>${today?'오늘 나를 기다리는 작은 행운은 무엇일까요?':'새해, 나에게 어떤 행운이 찾아올까요?'}</p></div>
+ <div class="art"><img fetchpriority="high" src="./sunrise.webp" alt="해가 떠오르는 산에서 매화와 함께 새해를 맞이하는 양" width="1536" height="1024"></div>
+ <form id="reader" autocomplete="off" novalidate>${input()}
+ <button class="cta">${today?'오늘의 운세 보기':'무료 신년운세 보기'} ${icon('next')}</button>
+ <div class="note">${icon('lock')}입력한 정보는 저장하지 않아요</div></form></div></section>
+ <section id="result" class="result wrap" hidden></section>`;
+ page(today?'today':'index',today?'오늘의 운세 무료 보기 · 생년월일로 찾는 하루의 행운':'2027 무료 신년운세 · 정미년 월별 운세와 띠별 운세',today?'양력이나 음력 생년월일로 오늘의 운세를 확인해 보세요. 매일 달라지는 하루의 조언, 행운의 색과 숫자, 오늘 해 볼 작은 일을 무료로 알려 드려요.':'2027년 정미년 새해 운세를 무료로 확인하세요. 생년월일로 한 해의 총운, 연애운, 재물운, 직장운, 월별 풀이와 열두 띠의 계절별 운세를 만나보세요.',hero+cardList()+faq,+today);
+}
+for(const [i,z] of zodiac.entries()){
+ const years=Array.from({length:10},(_,j)=>2027-((2027-4-i)%12)-12*j);
+ page(z.slug,'2027년 '+z.animal+'띠 운세 · '+z.title,'정미년 '+z.animal+'띠의 봄부터 겨울까지 계절별 운세와 올해의 조언을 만나보세요. '+z.summary.split('.')[0]+'.',
+ `<article class="article"><div class="portrait">${img(i)}</div><div class="over">2027 정미년</div><h1>${z.animal}띠 운세</h1>
+ <p class="years">${years.map(n=>n+'년').join(' · ')}</p><button type="button" class="find">설날 무렵에 태어났다면 내 띠 찾기 ${icon('arrow')}</button>
+ <section><h2>${z.title}</h2><p>${z.summary}</p></section>
+ ${['spring','summer','autumn','winter'].map((season,j)=>`<section><h3>${['봄','여름','가을','겨울'][j]}의 운세</h3><p>${z[season]}</p></section>`).join('')}
+ <aside>${flower}<b>올해의 한마디</b><p>${z.tip}</p></aside><a class="cta" href="./">내 생일로 신년운세 보기 ${icon('next')}</a></article>`+cardList(i),2);
+}
+page('about','서비스 소개와 운세 풀이 기준','운세모아24에서 제공하는 무료 신년운세와 오늘의 운세, 한국 음력과 설날을 기준으로 한 띠 계산 방식을 알아보세요.',`<article class="article info"><h1>운세모아24 소개</h1><section><h2>즐겁게 새해를 맞이하는 방법</h2><p>운세모아24는 다가오는 한 해를 상상하고 작은 계획을 세워 보는 무료 운세 사이트예요. 생일로 한 해의 이야기를 찾아보거나 열두 띠 중 내 띠를 골라 계절별 이야기를 읽어 보세요.</p></section><section><h2>풀이 기준</h2><p>${questions[3][1]} 띠별 운세는 음력 1월 1일을 기준으로 열두 동물에 대응해요. 양력과 음력의 변환에는 <a href="https://github.com/usingsky/KoreanLunarCalendar">KoreanLunarCalendar</a>의 월별 일수 자료를 사용해요. 설과 윤달 날짜는 <a href="https://astro.kasi.re.kr/kor/life/post/calendarData?year=2027">한국천문연구원 달력자료</a>에서도 확인할 수 있어요.</p></section><section><h2>이용 안내</h2><p>공유할 때는 공개되는 내용을 미리 확인해 주세요. 운세는 가벼운 대화 소재로 즐기고 건강, 금전, 진로처럼 중요한 일은 전문가의 의견과 실제 상황에 따라 결정하세요.</p></section><a class="cta" href="./">신년운세 보러 가기</a></article>`+faq,-1);
+page('privacy','개인정보 안내','운세모아24에서 생년월일, 태어난 시간, 운세 결과와 공유 정보를 처리하는 방법을 안내합니다.',`<article class="article info"><h1>개인정보 안내</h1><section><h2>생년월일과 시간</h2><p>운세 풀이는 현재 기기의 브라우저에서 계산합니다. 생년월일과 태어난 시간을 서버로 보내거나 쿠키, 로컬 저장소에 기록하지 않습니다. 결과에서 ‘다시 보기’를 누르면 입력을 수정할 수 있고, ‘입력 지우기’를 누르면 화면의 입력과 결과를 지웁니다.</p></section><section><h2>저장과 공유</h2><p>카드 저장을 선택하면 운세 요약 이미지가 기기에 저장됩니다. 공유를 선택하면 운세 문구와 사이트 주소를 공유하거나 복사할 수 있습니다. 입력한 생년월일과 태어난 시간은 이미지와 공유 문구에 담지 않습니다. 공유 대상 서비스에는 해당 서비스의 개인정보 처리방침이 적용됩니다.</p></section><section><h2>웹사이트 접속</h2><p>웹사이트를 제공하는 호스팅 사업자는 서비스 제공과 보안을 위해 접속 IP 주소, 브라우저 정보, 방문 경로와 시각 등의 접속 기록을 처리할 수 있습니다. 자세한 내용은 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>와 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>의 개인정보 처리방침에서 확인하세요.</p></section><a class="cta" href="./">홈으로 돌아가기</a></article>`,-1);
+if(!preview){
+ put('robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n');
+ put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>'<url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>\n');
+ put('ads.txt','google.com, pub-9264947296424606, DIRECT, f08c47fec0942fa0\n');
+}
+console.log('Generated',urls.length,'pages for',base);

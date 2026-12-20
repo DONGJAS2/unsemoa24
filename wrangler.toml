@@ -1,0 +1,8 @@
+name = "unsemoa24"
+compatibility_date = "2026-12-20"
+workers_dev = true
+[build]
+command = "node work/check.cjs && node work/build.cjs"
+[assets]
+directory = "./public"
+html_handling = "none"

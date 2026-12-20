@@ -1,2 +1,22 @@
-# unsemoa24
-운세모아24 | 2027 정미년 무료 신년운세, 월별 운세, 띠별 운세와 오늘의 운세
+# 운세모아24
+
+2027 정미년 신년운세, 오늘의 운세, 12띠별 운세와 매월의 이야기를 읽을 수 있는 한국어 정적 사이트입니다.
+
+## 실행과 배포
+
+- Node.js 22 이상에서 `node work/check.cjs`로 달력과 콘텐츠를 검사합니다.
+- `node work/build.cjs --preview`는 GitHub Pages용 `_site`를 생성합니다. 검색 제외 태그가 들어가며 광고 설정은 포함하지 않습니다.
+- `node work/build.cjs`는 정식 도메인 unsemoa24.com용 `public`을 생성합니다. `npx wrangler deploy`로 정적 파일을 올린 뒤 해당 Worker의 사용자 설정 도메인에서 주소를 연결합니다.
+- 미리보기는 main 브랜치 변경 시 GitHub Actions에서 빌드하고 배포합니다. 정식 사이트와 미리보기의 주소는 work/build.cjs에서 지정합니다.
+
+## 풀이 기준
+
+한국 시간 오늘까지의 생일(1900~2027년)을 입력할 수 있습니다. 음력 1월 1일을 기준으로 띠를 정합니다. 생년월일을 양력 일련번호로 변환한 뒤 시간대 선택값과 함께 사용하여 창작 문안을 고릅니다. 오늘의 운세는 한국 날짜에 따라 순환합니다. 실제 사주 감정이나 예측 서비스가 아닙니다.
+
+입력은 브라우저에서만 처리하며 결과 공유와 PNG 카드에는 생년월일과 시간 정보가 들어가지 않습니다. 자체 광고 및 분석 스크립트는 기본적으로 사용하지 않습니다.
+
+## 출처
+
+- 음력 데이터는 usingsky의 [KoreanLunarCalendar](https://github.com/usingsky/KoreanLunarCalendar)에서 1899~2028년 구간을 발췌했습니다. MIT 라이선스는 work/calendar.js에 포함했습니다.
+- 설날 및 윤달 확인에는 한국천문연구원 [달력자료](https://astro.kasi.re.kr/kor/life/post/calendarData?year=2027)를 참고했습니다.
+- 제목 글꼴은 Noto Serif CJK KR 일부 글자입니다. 출처와 라이선스는 site/font-license.txt에 있습니다.
