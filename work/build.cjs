@@ -1,13 +1,14 @@
 const fs=require('node:fs'),path=require('node:path');
 const preview=process.argv.includes('--preview');
 const base=preview?'https://dongjas2.github.io/unsemoa24/':'https://unsemoa24.com/';
+const ext=preview?'.html':'';
 const dir=preview?'_site':'public';
 const read=name=>fs.readFileSync('work/'+name+'.js','utf8');
 const zodiac=new Function(read('zodiac')+';return ZODIACS')();
 const put=(file,text)=>fs.writeFileSync(path.join(dir,file),text);
 fs.mkdirSync(dir,{recursive:true});
 fs.cpSync('site',dir,{recursive:true});
-put('fortune.js',['calendar','year','months','zodiac','today','save','main'].map(read).join('\n;\n'));
+put('fortune.js','const PAGE_EXT='+JSON.stringify(ext)+';\n'+['calendar','year','months','zodiac','today','save','main'].map(read).join('\n;\n'));
 const glyphs={
  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',
  next:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
@@ -20,7 +21,7 @@ const icon=key=>'<svg aria-hidden="true" class="i" viewBox="0 0 24 24" fill="non
 const img=i=>'<span class="face" aria-hidden="true" style="background-position:'+(i%4)*100/3+'% '+Math.floor(i/4)*50+'%"></span>';
 const flower='<img src="./plum.svg" alt="" width="22" height="22">';
 const logo='<a class="brand" href="./">'+flower+'운세모아<span>24</span></a>';
-const cardList=(chosen=-1)=>`<section class="wheel wrap" id="zodiac" aria-labelledby="animals"><div class="sectionTitle"><h2 id="animals">${flower}띠별 운세</h2><button type="button" class="find">내 띠 찾기 ${icon('arrow')}</button></div><div class="zoo">${zodiac.map((z,i)=>`<a class="animal" href="./${z.slug}.html" ${chosen===i?'aria-current="page"':''}>${img(i)}${z.animal}띠</a>`).join('')}</div></section>`;
+const cardList=(chosen=-1)=>`<section class="wheel wrap" id="zodiac" aria-labelledby="animals"><div class="sectionTitle"><h2 id="animals">${flower}띠별 운세</h2><button type="button" class="find">내 띠 찾기 ${icon('arrow')}</button></div><div class="zoo">${zodiac.map((z,i)=>`<a class="animal" href="./${z.slug}${ext}" ${chosen===i?'aria-current="page"':''}>${img(i)}${z.animal}띠</a>`).join('')}</div></section>`;
 const hours=['자시 (23:00 ~ 00:59)','축시 (01:00 ~ 02:59)','인시 (03:00 ~ 04:59)','묘시 (05:00 ~ 06:59)','진시 (07:00 ~ 08:59)','사시 (09:00 ~ 10:59)','오시 (11:00 ~ 12:59)','미시 (13:00 ~ 14:59)','신시 (15:00 ~ 16:59)','유시 (17:00 ~ 18:59)','술시 (19:00 ~ 20:59)','해시 (21:00 ~ 22:59)'];
 const input=(find=false)=>`
 <div class="rowLabel"><label for="birth">생년월일</label>
@@ -31,9 +32,9 @@ ${find?'':`<div class="rowLabel"><label for="hour">태어난 시간 <span>선택
 const dialog=`<dialog id="lookup" aria-labelledby="lookupTitle"><button class="close" aria-label="닫기" type="button">×</button><h2 id="lookupTitle">내 띠 찾기</h2><p>설날을 기준으로 태어난 해의 띠를 찾아드려요.</p><form autocomplete="off" novalidate>${input(true).replaceAll('birth','queryDate').replaceAll('warning','queryError')}<button class="cta">내 띠 확인하기 ${icon('next')}</button></form><div id="found" role="status"></div></dialog>`;
 const urls=[];
 function page(key,title,desc,body,category){
- const url=base+(key==='index'?'':key+'.html');
+ const url=base+(key==='index'?'':key+ext);
  urls.push(url);
- const nav=[['./','신년운세'],['./today.html','오늘의 운세'],[key==='index'?'#zodiac':'./#zodiac','띠별 운세']];
+ const nav=[['./','신년운세'],['./today'+ext,'오늘의 운세'],[key==='index'?'#zodiac':'./#zodiac','띠별 운세']];
  put(key+'.html',`<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,7 +48,7 @@ ${preview?'<meta name="robots" content="noindex,nofollow">':'<meta name="google-
 <a class="skip" href="#content">본문으로 건너뛰기</a>
 <header><div class="wrap head">${logo}<nav aria-label="주 메뉴">${nav.map(([href,name],i)=>`<a href="${href}" ${category===i?'aria-current="page"':''}>${name}</a>`).join('')}</nav><button type="button" class="share" aria-label="사이트 공유하기">${icon('share')}<span>공유하기</span></button></div></header>
 <main id="content">${body}</main>
-<footer><div class="wrap"><div>${logo}<a href="./about.html">서비스 소개</a><a href="./privacy.html">개인정보 안내</a></div><p>운세는 재미와 자기 성찰을 위한 창작 콘텐츠예요. 중요한 결정은 충분한 정보를 바탕으로 내려 주세요.</p><small>© 운세모아24</small></div></footer>
+<footer><div class="wrap"><div>${logo}<a href="./about${ext}">서비스 소개</a><a href="./privacy${ext}">개인정보 안내</a></div><p>운세는 재미와 자기 성찰을 위한 창작 콘텐츠예요. 중요한 결정은 충분한 정보를 바탕으로 내려 주세요.</p><small>© 운세모아24</small></div></footer>
 ${dialog}<dialog id="shareBox" aria-labelledby="shareTitle"><button class="close" aria-label="닫기">×</button><h2 id="shareTitle">공유하기</h2><p>아래 내용을 복사해 원하는 곳에 붙여 넣으세요.</p><textarea readonly aria-label="공유할 내용" rows="6"></textarea><button class="cta copy">복사하기</button></dialog>
 <div id="toast" role="status"></div></body></html>`);
 }

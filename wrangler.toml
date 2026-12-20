@@ -5,4 +5,4 @@ workers_dev = true
 command = "node work/check.cjs && node work/build.cjs"
 [assets]
 directory = "./public"
-html_handling = "none"
+html_handling = "auto-trailing-slash"

@@ -53,7 +53,7 @@ for(const f of $$('form')){
     if(dob.serial>koreaDay())return fail('오늘 이후의 날짜는 입력할 수 없어요.');
     if(f===form) return showReading(dob,+$('#hour').value);
     const z=ZODIACS[dob.zodiac];
-    $('#found').innerHTML='<a href="./'+z.slug+'.html">'+face(dob.zodiac)+'<strong>'+z.animal+'띠 운세 보기 →</strong></a>';
+    $('#found').innerHTML='<a href="./'+z.slug+PAGE_EXT+'">'+face(dob.zodiac)+'<strong>'+z.animal+'띠 운세 보기 →</strong></a>';
   });
 }
 function face(i){
@@ -88,9 +88,9 @@ function showReading(dob,hour,refocus=true){
     <p class="lead">${text}</p><div class="lucky"><span>행운의 색 <b><i style="background:${hex}"></i>${color}</b></span><span>행운의 숫자 <b>${number}</b></span></div>
     <div class="actions"><button id="save">카드 저장</button><button id="send">결과 공유하기</button></div>
     ${daily?`<aside><b>오늘 해 볼 일</b><p>${day.tip}</p></aside>`:`<h2>올해의 운세</h2><div class="topics">${classic()}</div><h2>월별 운세</h2><div class="months">${months()}</div>`}
-    <a class="more" href="./${z.slug}.html">${face(dob.zodiac)}<span>나의 띠<b>${z.animal}띠의 2027년 운세</b></span><span>→</span></a>
+    <a class="more" href="./${z.slug}${PAGE_EXT}">${face(dob.zodiac)}<span>나의 띠<b>${z.animal}띠의 2027년 운세</b></span><span>→</span></a>
     <button class="cta" id="back">생년월일 바꿔 다시 보기</button>
-    <div class="below"><button id="clear">입력 지우기</button><a href="${daily?'./':'./today.html'}">${daily?'신년운세':'오늘의 운세'} 보러 가기 →</a></div>
+    <div class="below"><button id="clear">입력 지우기</button><a href="${daily?'./':'./today'+PAGE_EXT}">${daily?'신년운세':'오늘의 운세'} 보러 가기 →</a></div>
     </article>`;
   if(!daily)for(const el of $$('.months details'))el.addEventListener('toggle',()=>{if(el.open)for(const d of $$('.months details'))if(d!==el)d.open=false;});
   $('#send').onclick=()=>share([label,title,text].join('\n'));
