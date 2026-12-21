@@ -1,8 +1,25 @@
 name = "unsemoa24"
 compatibility_date = "2026-12-20"
 workers_dev = true
+main = "worker.mjs"
+routes = [
+  { pattern = "unsemoa24.com", custom_domain = true },
+  { pattern = "today.unsemoa24.com", custom_domain = true },
+  { pattern = "love.unsemoa24.com", custom_domain = true },
+  { pattern = "money.unsemoa24.com", custom_domain = true },
+  { pattern = "match.unsemoa24.com", custom_domain = true },
+  { pattern = "saju.unsemoa24.com", custom_domain = true },
+  { pattern = "tarot.unsemoa24.com", custom_domain = true },
+  { pattern = "dream.unsemoa24.com", custom_domain = true },
+  { pattern = "star.unsemoa24.com", custom_domain = true },
+  { pattern = "name.unsemoa24.com", custom_domain = true },
+  { pattern = "year.unsemoa24.com", custom_domain = true },
+]
 [build]
 command = "node work/check.cjs && node work/build.cjs"
 [assets]
 directory = "./public"
 html_handling = "auto-trailing-slash"
+
+binding = "ASSETS"
+run_worker_first = ["/", "/index*", "/robots.txt", "/sitemap.xml", "/service-*", "/about*", "/privacy*", "/today*", "/rat*", "/ox*", "/tiger*", "/rabbit*", "/dragon*", "/snake*", "/horse*", "/sheep*", "/monkey*", "/rooster*", "/dog*", "/pig*"]

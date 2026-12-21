@@ -18,7 +18,7 @@ for (const btn of $$('.close')) btn.addEventListener('click',()=>btn.closest('di
 $('#lookup').addEventListener('close',()=>{
   const f=$('#lookup form'); f.reset(); f.querySelector('[data-cal=solar]').click();
 });
-for(const f of $$('form')){
+for(const f of $$('#reader,#lookup form')){
   const field=f.querySelector('input'), msg=f.querySelector('[role=alert]');
   const clean=()=>{
     field.removeAttribute('aria-invalid'); msg.textContent='';
@@ -53,7 +53,7 @@ for(const f of $$('form')){
     if(dob.serial>koreaDay())return fail('오늘 이후의 날짜는 입력할 수 없어요.');
     if(f===form) return showReading(dob,+$('#hour').value);
     const z=ZODIACS[dob.zodiac];
-    $('#found').innerHTML='<a href="./'+z.slug+PAGE_EXT+'">'+face(dob.zodiac)+'<strong>'+z.animal+'띠 운세 보기 →</strong></a>';
+    $('#found').innerHTML='<a href="'+document.body.dataset.root+z.slug+PAGE_EXT+'">'+face(dob.zodiac)+'<strong>'+z.animal+'띠 운세 보기 →</strong></a>';
   });
 }
 function face(i){

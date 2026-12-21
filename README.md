@@ -28,3 +28,11 @@
 - 음력 데이터는 usingsky의 [KoreanLunarCalendar](https://github.com/usingsky/KoreanLunarCalendar)에서 1899~2028년 구간을 발췌했습니다. MIT 라이선스는 work/calendar.js에 포함했습니다.
 - 설날 및 윤달 확인에는 한국천문연구원 [달력자료](https://astro.kasi.re.kr/kor/life/post/calendarData?year=2027)를 참고했습니다.
 - 제목 글꼴은 Noto Serif CJK KR 일부 글자입니다. 출처와 라이선스는 site/font-license.txt에 있습니다.
+
+## 주제별 홈페이지
+
+정식 도메인의 기존 16개 주소와 사이트맵을 유지합니다. 같은 Worker에서 10개 하위 도메인을 운영하며 호스트마다 전용 HTML, 대표 주소, 제목과 사이트맵을 사용합니다. 각 주소의 robots.txt에서 해당 사이트맵을 안내합니다. 기존 /today는 개인의 오늘 운세, today 하위 도메인은 일과에 따라 읽는 하루 편지입니다.
+
+각 풀이의 개별 설명과 로직은 work 폴더의 catalogue, heart, pillars, stars, oracles 모듈에 있습니다. 사주는 한국 표준시와 근사 절기 경계를 사용하며, 월별 운세는 토정비결에서 착안한 현대적 창작입니다. 명리 상담이나 미래 예측을 제공하지 않습니다.
+
+기능 추가 시 worker.mjs, wrangler.toml, work/catalogue.cjs를 함께 확인하세요. 테스트는 node work/check.cjs, node work/build.cjs --preview, node work/build.cjs, node work/check-rooms.mjs 순으로 실행합니다. 통계 수집은 주소별로 동의한 뒤에만 시작합니다. 개인 입력값, 검색어나 결과를 공유 주소, 광고 매개변수 및 통계에 담지 않습니다.

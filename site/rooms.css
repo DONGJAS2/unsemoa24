@@ -1,0 +1,90 @@
+/* Fortune library and independent reading rooms */
+.shelf {padding:42px 0 50px;border-bottom:1px solid var(--line);scroll-margin-top:14px}
+.shelf .sectionTitle{margin-bottom:22px}
+.all-tools,.tool-home{font-size:14px;color:#725743;font-weight:600}
+.all-tools:hover,.tool-home:hover{text-decoration:underline;text-underline-offset:4px}
+.service-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.service-list a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 6px 22px;border-radius:17px;background:#fff9ef;border:1px solid #eee0cd;transition:transform .2s ease,box-shadow .2s ease}
+.service-list a:nth-child(5n+2),.service-list a:nth-child(5n+4){background:#f6f8ef;border-color:#e0e8d7}
+.service-list a:nth-child(5n+3){background:#fff4ed;border-color:#f0e0d3}
+.service-list a:hover{transform:translateY(-3px);box-shadow:0 6px 12px #442b1810;border-color:#cfa980}
+.cutout{width:clamp(73px,7.1vw,94px)}
+.cutout svg,.sigil svg{display:block;width:100%;height:auto}
+.service-list b{font:700 21px/1.5 var(--serif);letter-spacing:-.05em}
+.caption{margin-top:3px;color:#77614e;font-size:14px}
+.studio{--teal:#21605b;--soft:#fff9ee}
+.parlor{background-color:var(--paper);background-image:linear-gradient(95deg,#fff8e9fa,#fff7eacc 40%,#fff5dfaf 75%,#ffedd699),url(./sunrise.webp);background-size:cover;background-position:center 64%;border-bottom:1px solid #ecddca}
+.tool-stage{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.16fr);max-width:1060px;align-items:center;gap:clamp(34px,6vw,82px);padding:59px 0 68px}
+.tool-head{display:flex;flex-direction:column;align-items:flex-start}
+.sigil{width:150px;margin:24px 0 8px}
+.tool-head h1{font-size:clamp(36px,3.4vw,52px);line-height:1.32;letter-spacing:-.07em}
+.tool-head p{color:#614d3c;font-size:17px;max-width:384px;margin:16px 0 26px;line-height:1.8}
+#toolForm{min-width:0;background:#fffefa;border:1px solid #ead7bc;border-radius:22px;padding:clamp(22px,2.8vw,38px);box-shadow:0 9px 36px #6030170d;overflow-wrap:anywhere}
+.tool-label{font-size:15px;font-weight:700;margin:18px 0 8px;display:block}
+.tool-label:first-child{margin-top:0}
+.tool-label small{color:var(--muted);font-weight:400;margin-left:4px}
+#toolForm select,#toolForm input[type=text]{background:#fffdfa;padding:0 14px;border:1px solid #d9c9b4}
+#toolForm select{appearance:auto;padding-right:6px}
+#toolForm select:focus,#toolForm input[type=text]:focus{outline:2px solid var(--red);outline-offset:2px}
+#toolForm .day-picker+.day-picker{margin-top:17px}
+#toolForm input[type=radio]{height:auto;appearance:auto;width:auto;padding:0;accent-color:var(--red)}
+#toolForm .choice-row{display:flex;flex-wrap:wrap;gap:8px 14px}
+#toolForm .choice-row label{cursor:pointer}
+#toolForm .note{margin-top:15px}
+#toolForm .tool-submit:disabled{opacity:.6;cursor:wait}
+.reading{max-width:min(780px,88%);margin:0 auto;line-height:1.85;padding:46px 0;overflow-wrap:anywhere}
+.reading:focus{outline:none}
+.reading h2{font-size:clamp(24px,2.5vw,32px);margin:0 0 15px}
+.reading h3{font-size:19px;line-height:1.6;margin:24px 0 7px;color:var(--teal)}
+.reading p,.reading ul,.reading ol{font-size:16px;color:#544334;margin:7px 0 15px}
+.reading a{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.reading details p{margin-bottom:0}
+.reading small{font-size:14px;color:var(--muted)}
+.reading .tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 15px}
+.reading .tags span{background:#eff4eb;color:#265f53;border-radius:18px;padding:5px 14px;font-weight:600;font-size:14px}
+.reading .action-line{background:#fff4dd;padding:13px 17px;border-left:3px solid #b63c23;border-radius:0 10px 10px 0}
+.reading-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(258px,100%),1fr));gap:13px;margin:24px 0}
+.reading-grid>section{background:#fbf4e9;padding:21px 24px;border:1px solid var(--line);border-radius:16px}
+.reading-grid>section :first-child{margin-top:0}
+.reading-grid>section :last-child{margin-bottom:0}
+#toolAnswer{scroll-margin-top:5px;border-bottom:1px solid var(--line)}
+.tool-controls{display:flex;gap:12px;margin-top:32px}
+.tool-controls button{min-height:48px;flex:1;border-radius:10px;font-weight:600;border:1px solid #c3ac91}
+.tool-controls button:first-child{background:var(--red);border-color:var(--red);color:#fff}
+.studio+.shelf{border-top:1px solid var(--line);border-bottom:0}
+@media(max-width:1000px){
+  .service-list{gap:10px}.caption{font-size:13px}.service-list b{font-size:19px}
+  .head nav{gap:19px}.tool-stage{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+}
+@media(max-width:780px){
+  .tool-stage{display:block;max-width:560px;padding:28px 0 32px}
+  .tool-head{display:grid;grid-template-columns:1fr 96px;gap:0 6px;align-items:center}
+  .tool-home{grid-column:1/-1;margin-bottom:18px;font-size:13px;justify-self:start}
+  .sigil{width:100%;margin:0;grid-column:2;grid-row:2/4;align-self:start}
+  .tool-head h1{font-size:clamp(26px,6vw,38px);grid-column:1;line-height:1.38}
+  .tool-head p{font-size:14px;line-height:1.65;margin:8px 0 21px;max-width:none}
+  .parlor{background-image:linear-gradient(#fff5ddee,#fff6e8b0),url(./sunrise.webp)}
+  .head nav{gap:0}
+  .service-list{grid-template-columns:repeat(3,1fr)}
+  .shelf{padding:26px 0 32px}
+  .shelf .sectionTitle{margin-bottom:16px}.shelf .sectionTitle h2{font-size:21px}
+  .reading{padding:32px 0}
+  .studio+.shelf .service-list a:last-child{display:none}
+  .studio+.shelf .service-list{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .service-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .service-list a{padding:13px 5px 17px}.service-list b{font-size:18px}
+  .cutout{width:70px}.caption{font-size:12px}.reading h3{font-size:18px}
+  #toolForm{padding:21px 18px;border-radius:17px}.tool-head{grid-template-columns:1fr 81px}
+  #toolForm .switch button{padding:3px 8px}
+  .reading-grid>section{padding:18px}
+  .head nav a{font-size:14px}
+}
+@media(max-width:370px){
+  .tool-head{grid-template-columns:1fr 62px}
+  #toolForm{padding:18px 12px}
+  .shelf .sectionTitle h2{font-size:18px}.all-tools{font-size:13px}
+  #toolForm .switch button{padding:2px 6px}.head nav a{font-size:13px}
+  .caption{display:none}
+}
