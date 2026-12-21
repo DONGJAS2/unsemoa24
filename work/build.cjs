@@ -5,10 +5,30 @@ const ext=preview?'.html':'';
 const dir=preview?'_site':'public';
 const measurementId='G-271YYBE92Z';
 const siteVerification={'google-site-verification':'','naver-site-verification':'625055d69197c195456b1eae01262ac0171d8397'};
-const verificationTags=Object.entries(siteVerification).filter(([,value])=>value).map(([name,value])=>{
- if(!/^[A-Za-z0-9_=-]+$/.test(value))throw Error('사이트 소유권 확인 코드 형식을 확인해 주세요.');
- return '<meta name="'+name+'" content="'+value+'">';
-}).join('\n');
+const naverByRoom={
+ saju:'ea89fbebc14f6f2e93dedd07bdf1d82da2d053b6',
+ tarot:'d5dc7bade2b63b2a13f435a94399fef1c059602e',
+ match:'e844b20952a43dff52e32f72500977f88bde436f',
+ love:'cc800e3e1ea14e8116cda8ee57257f7056a01a1f',
+ money:'9b09e49b867ed3a46c4b95e09fcfca6d74bfa445',
+ dream:'57d0b16b58085a7fe77e398c0fee71da2e71fb18',
+ star:'ec3954a0d1d137ec41e5156a04113e36bc412b13',
+ name:'88df5af264c61bf36e2075b3a426a4ecfa69f5dc',
+ year:'2dc9ce96b23444701b5e3d4e2d9a4e77392324a8',
+ today:'cdb5ba27c7e75508eb793e7996edf0d0665573e9',
+};
+function verificationTags(tool){
+ const tags={...siteVerification};
+ if(tool){
+  const code=naverByRoom[tool.key];
+  if(!/^[a-f0-9]{40}$/.test(code))throw Error('네이버 소유 확인 코드 누락 또는 형식 오류 '+tool.key);
+  tags['naver-site-verification']=code;
+ }
+ return Object.entries(tags).filter(([,value])=>value).map(([name,value])=>{
+  if(!/^[A-Za-z0-9_=-]+$/.test(value))throw Error('사이트 소유권 확인 코드 형식을 확인해 주세요.');
+  return '<meta name="'+name+'" content="'+value+'">';
+ }).join('\n');
+}
 const analytics=!preview && /^G-[A-Z0-9]{10}$/.test(measurementId);
 const adsCode=preview?'':'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9264947296424606" crossorigin="anonymous"></script>';
 const analyticsStyle=analytics?`<style>
@@ -155,7 +175,7 @@ function page(key,title,desc,body,category,tool=null){
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} | 운세모아24</title>
 <meta name="description" content="${desc}"><meta name="theme-color" content="#fffaf0">
-${preview?'<meta name="robots" content="noindex,nofollow">':'<meta name="google-adsense-account" content="ca-pub-9264947296424606"><meta name="referrer" content="no-referrer">'+verificationTags}
+${preview?'<meta name="robots" content="noindex,nofollow">':'<meta name="google-adsense-account" content="ca-pub-9264947296424606"><meta name="referrer" content="no-referrer">'+verificationTags(tool)}
 ${key==='about'||key==='privacy'?'':adsCode}
 ${analyticsStyle}
 <link rel="canonical" href="${url}"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="website"><meta property="og:title" content="${title} | 운세모아24"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${base}sunrise.webp">
