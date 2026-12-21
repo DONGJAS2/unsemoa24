@@ -47,29 +47,13 @@ function configureStats(id,canonical){
   frame.hidden=true;
   frame.title='페이지 방문 통계';
   frame.referrerPolicy='no-referrer';
-  frame.srcdoc='<!doctype html><meta name="referrer" content="no-referrer"><title>운세모아24</title>';
-  frame.addEventListener('load',()=>{
-   if(!frame)return;
-   const w=frame.contentWindow,d=frame.contentDocument;
-   const page={page_title:document.title,page_location:canonical,page_referrer:'',ignore_referrer:true};
-   w.dataLayer=[];
-   const gtag=w.gtag=function(){w.dataLayer.push(arguments)};
-   gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-   gtag('set',{...page,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
-   gtag('js',new Date());
-   gtag('config',id,{...page,send_page_view:false,cookie_domain:'none',cookie_path:'/',cookie_expires:15552000,cookie_update:false,cookie_flags:'SameSite=Lax;Secure'});
-   gtag('event','page_view',{...page,send_to:id});
-   const tag=d.createElement('script');
-   tag.async=true;
-   tag.referrerPolicy='no-referrer';
-   tag.src='https://www.googletagmanager.com/gtag/js?id='+id;
-   d.head.append(tag);
-  },{once:true});
+  frame.dataset.canonical=canonical;
+  frame.src='/visit';
   document.body.append(frame);
  }
  function stop(){
   if(frame){
-   frame.contentWindow['ga-disable-'+id]=true;
+   try{frame.contentWindow['ga-disable-'+id]=true}catch{}
    frame.remove();
    frame=null;
   }
@@ -107,6 +91,29 @@ function configureStats(id,canonical){
  addEventListener('pageshow',e=>{if(e.persisted)apply(saved())});
  apply(saved());
 }
+// Only this same-origin document loads the tag. Its URL never carries page or form data.
+function countVisit(id,origin,titles){
+ const frame=window.frameElement;
+ if(location.origin!==origin||location.search||location.hash||!frame||!frame.isConnected)return;
+ if(frame.contentWindow!==window||parent.location.origin!==origin)return;
+ if(parent.document.getElementById('statsYes')?.getAttribute('aria-pressed')!=='true')return;
+ try{if(localStorage.getItem('unsemoa24-stats-v1')==='no')return}catch{}
+ const canonical=frame.dataset.canonical;
+ if(!Object.hasOwn(titles,canonical))return;
+ const page={page_title:titles[canonical],page_location:canonical,page_referrer:'',ignore_referrer:true};
+ window.dataLayer=[];
+ const gtag=window.gtag=function(){window.dataLayer.push(arguments)};
+ gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+ gtag('set',{...page,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+ gtag('js',new Date());
+ gtag('config',id,{...page,send_page_view:false,cookie_domain:'none',cookie_path:'/',cookie_expires:15552000,cookie_update:false,cookie_flags:'SameSite=Lax;Secure'});
+ gtag('event','page_view',{...page,send_to:id});
+ const tag=document.createElement('script');
+ tag.async=true;
+ tag.referrerPolicy='no-referrer';
+ tag.src='https://www.googletagmanager.com/gtag/js?id='+id;
+ document.head.append(tag);
+}
 const read=name=>fs.readFileSync('work/'+name+'.js','utf8');
 const zodiac=new Function(read('zodiac')+';return ZODIACS')();
 const put=(file,text)=>fs.writeFileSync(path.join(dir,file),text);
@@ -134,10 +141,11 @@ const input=(find=false)=>`
 ${find?'':`<div class="rowLabel"><label for="hour">태어난 시간 <span>선택</span></label></div><div class="field time">${icon('clock')}<select id="hour"><option value="0">시간 모름</option>${hours.map((h,i)=>'<option value="'+(i+1)+'">'+h+'</option>').join('')}</select></div>`}
 <div role="alert" id="warning"></div>`;
 const dialog=`<dialog id="lookup" aria-labelledby="lookupTitle"><button class="close" aria-label="닫기" type="button">×</button><h2 id="lookupTitle">내 띠 찾기</h2><p>설날을 기준으로 태어난 해의 띠를 찾아드려요.</p><form autocomplete="off" novalidate>${input(true).replaceAll('birth','queryDate').replaceAll('warning','queryError')}<button class="cta">내 띠 확인하기 ${icon('next')}</button></form><div id="found" role="status"></div></dialog>`;
-const urls=[];
+const urls=[],pageTitles={};
 function page(key,title,desc,body,category){
  const url=base+(key==='index'?'':key+ext);
  urls.push(url);
+ pageTitles[url]=title+' | 운세모아24';
  const nav=[['./','신년운세'],['./today'+ext,'오늘의 운세'],[key==='index'?'#zodiac':'./#zodiac','띠별 운세']];
  put(key+'.html',`<!doctype html>
 <html lang="ko"><head>
@@ -192,6 +200,13 @@ page('about','서비스 소개와 운세 풀이 기준','운세모아24에서 �
 const privacyAds=preview?'':`<section><h2>Google 애드센스 광고</h2><p>운세 페이지는 Google 애드센스 광고 코드를 사용합니다. 방문 통계 동의와 별도로 Google 및 광고 파트너는 광고 게재, 효과 측정, 부정 사용 방지 등을 위해 쿠키와 기기 식별자, 접속 IP 주소, 방문 페이지 등의 정보를 처리할 수 있습니다. 광고 쿠키는 이 사이트와 다른 사이트에서의 방문 기록에 따라 맞춤 광고를 표시하는 데 사용될 수 있습니다. 운세 입력값은 광고 요청의 매개변수로 제공하지 않습니다.</p><p><a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google의 파트너 사이트 정보 사용 방법</a>과 <a href="https://myadcenter.google.com/?hl=ko">내 광고 센터</a>에서 자세한 내용과 맞춤 광고 설정을 확인할 수 있습니다. 브라우저 설정에서도 쿠키를 관리할 수 있습니다.</p></section>`;
 const privacyStats=analytics?`<section><h2>방문 통계 이용 동의</h2><p>동의한 경우에만 Google 애널리틱스 4를 불러와 페이지별 방문 통계를 확인합니다. Google이 쿠키 식별자, 페이지의 대표 주소와 제목, 접속 시각, 기기와 브라우저 정보 등을 처리합니다. 접속 과정에서 Google에 IP 주소가 전달될 수 있습니다. 생년월일, 태어난 시간, 운세 결과와 주소의 검색 매개변수는 통계에 넣지 않습니다. 애널리틱스의 Google 신호 데이터와 광고 개인 최적화는 사용하지 않도록 설정했습니다.</p><p>통계 쿠키의 만료 기간은 최대 180일입니다. 동의 또는 거절 여부는 변경하거나 브라우저의 사이트 데이터를 지울 때까지 이 기기의 로컬 저장소에 기억합니다. 거절해도 모든 기능을 이용할 수 있습니다. 하단의 ‘통계 쿠키 설정’에서 ‘거절’을 누르면 이후 집계를 중단하고 이 사이트의 통계 쿠키를 삭제합니다. 이미 전송한 기록은 이 설정으로 삭제되지 않습니다. 자세한 내용은 <a href="https://policies.google.com/privacy?hl=ko">Google 개인정보처리방침</a>을 참고하세요.</p></section>`:'';
 page('privacy','개인정보 안내','운세모아24에서 생년월일, 태어난 시간, 운세 결과와 공유 정보를 처리하는 방법을 안내합니다.',`<article class="article info"><h1>개인정보 안내</h1><section><h2>생년월일과 시간</h2><p>운세 풀이는 현재 기기의 브라우저에서 계산합니다. 생년월일과 태어난 시간을 서버로 보내거나 쿠키, 로컬 저장소에 기록하지 않습니다. 결과에서 ‘다시 보기’를 누르면 입력을 수정할 수 있고, ‘입력 지우기’를 누르면 화면의 입력과 결과를 지웁니다.</p></section><section><h2>저장과 공유</h2><p>카드 저장을 선택하면 운세 요약 이미지가 기기에 저장됩니다. 공유를 선택하면 운세 문구와 사이트 주소를 공유하거나 복사할 수 있습니다. 입력한 생년월일과 태어난 시간은 이미지와 공유 문구에 담지 않습니다. 공유 대상 서비스에는 해당 서비스의 개인정보 처리방침이 적용됩니다.</p></section>${privacyStats}${privacyAds}<section><h2>웹사이트 접속</h2><p>정식 사이트는 Cloudflare, 미리보기는 GitHub Pages가 제공합니다. 각 호스팅 사업자는 서비스 제공과 보안을 위해 접속 IP 주소, 브라우저 정보, 방문 경로와 시각 등의 접속 기록을 처리할 수 있습니다. 자세한 내용은 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>와 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>의 개인정보 처리방침에서 확인하세요.</p></section><a class="cta" href="./">홈으로 돌아가기</a></article>`,-1);
+if(analytics){
+ const args=JSON.stringify([measurementId,new URL(base).origin,pageTitles]).replaceAll('<','\\u003c');
+ put('visit.html',`<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer"><title>방문 통계 | 운세모아24</title></head>
+<body><script>(${countVisit.toString()})(...${args});</script></body></html>`);
+}
 if(!preview){
  put('robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n');
  put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>'<url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>\n');
