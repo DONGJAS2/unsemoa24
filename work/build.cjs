@@ -139,6 +139,7 @@ const zodiac=new Function(read('zodiac')+';return ZODIACS')();
 const put=(file,text)=>fs.writeFileSync(path.join(dir,file),text);
 fs.mkdirSync(dir,{recursive:true});
 fs.cpSync('site',dir,{recursive:true});
+if(preview){const en=path.join(dir,'en/index.html');fs.writeFileSync(en,fs.readFileSync(en,'utf8').replace('<head>','<head><meta name="robots" content="noindex,nofollow">'));}
 put('fortune.js','const PAGE_EXT='+JSON.stringify(ext)+';\n'+['calendar','year','months','zodiac','today','save','main'].map(read).join('\n;\n'));
 const glyphs={
  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',
@@ -186,7 +187,7 @@ function page(key,title,desc,body,category,tool=null){
 ${preview?'<meta name="robots" content="noindex,nofollow">':'<meta name="google-adsense-account" content="ca-pub-9264947296424606"><meta name="referrer" content="no-referrer">'+verificationTags(tool)}
 ${key==='about'||key==='privacy'?'':adsCode}
 ${analyticsStyle}
-<link rel="canonical" href="${url}"><meta property="og:locale" content="ko_KR"><meta property="og:type" content="website"><meta property="og:title" content="${title} | 운세모아24"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${base}sunrise.webp">
+<link rel="canonical" href="${url}">${key==='index'&&!preview?'<link rel="alternate" hreflang="ko" href="https://unsemoa24.com/"><link rel="alternate" hreflang="en" href="https://unsemoa24.com/en/"><link rel="alternate" hreflang="x-default" href="https://unsemoa24.com/">':''}<meta property="og:locale" content="ko_KR"><meta property="og:type" content="website"><meta property="og:title" content="${title} | 운세모아24"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${base}sunrise.webp">
 <link rel="icon" href="./plum.svg" type="image/svg+xml"><link rel="preload" href="./heading.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./rooms.css">
 ${tool?.css?'<style>'+tool.css+'</style>':''}
@@ -194,6 +195,7 @@ ${tool?.css?'<style>'+tool.css+'</style>':''}
 <body data-page="${key}" data-root="${root}">
 <a class="skip" href="#content">본문으로 건너뛰기</a>
 <header><div class="wrap head">${homeLogo}<nav aria-label="주 메뉴">${nav.map(([href,name],i)=>`<a href="${href}" ${category===i?'aria-current="page"':''}>${name}</a>`).join('')}</nav><button type="button" class="share" aria-label="사이트 공유하기">${icon('share')}<span>공유하기</span></button></div></header>
+${key==='index'?"<div aria-label=\"언어 선택 / Language\" role=\"navigation\" style=\"display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:8px 4%;background:#fff;border-bottom:1px solid #dce3e9;font:14px/1.4 system-ui,sans-serif;color:#26384a\"><span lang=\"ko\" aria-current=\"page\" style=\"padding:6px 11px;border-radius:7px;background:#e9eef4;font-weight:700\">한국어</span><a lang=\"en\" hreflang=\"en\" href=\"https://unsemoa24.com/en/\" style=\"padding:5px 11px;border:1px solid #bac8d4;border-radius:7px;text-decoration:none;font-weight:700;color:#164d85;background:white\">English</a></div>":''}
 <main id="content">${body}</main>
 ${key==='index'||key==='today'?'':statsPrompt}
 <footer><div class="wrap"><div>${homeLogo}<a href="${root}about${ext}">서비스 소개</a><a href="${root}privacy${ext}">개인정보 안내</a>${statsSettings}</div><p>운세는 재미와 자기 성찰을 위한 창작 콘텐츠예요. 중요한 결정은 충분한 정보를 바탕으로 내려 주세요.</p><small>© 운세모아24</small></div></footer>
@@ -252,7 +254,7 @@ if(analytics){
 }
 if(!preview){
  put('robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n');
- put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>'<url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>\n');
+ put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...urls,base+'en/'].map(url=>'<url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>\n');
  put('ads.txt','google.com, pub-9264947296424606, DIRECT, f08c47fec0942fa0\n');
 }
 console.log('Generated',Object.keys(pageTitles).length,'pages for',base);
