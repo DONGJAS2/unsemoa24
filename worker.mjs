@@ -25,7 +25,7 @@ export default {
     if(path==='/sitemap.xml')return textResponse(request,'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+home+'</loc></url></urlset>\n','application/xml');
     if(path==='/robots.txt')return textResponse(request,'User-agent: *\nAllow: /\nSitemap: '+home+'sitemap.xml\n','text/plain');
     if(/^\/index(?:\.html|\/)?$/.test(path))return Response.redirect(home,301);
-    if(/^\/(guide(?:-[a-z]+)?|about|privacy|today|rat|ox|tiger|rabbit|dragon|snake|horse|sheep|monkey|rooster|dog|pig)(\.html|\/)?$/.test(path)){
+    if(/^\/(guide(?:-[a-z]+)?|reflection(?:-[a-z-]+)?|about|privacy|today|rat|ox|tiger|rabbit|dragon|snake|horse|sheep|monkey|rooster|dog|pig)(\.html|\/)?$/.test(path)){
       return Response.redirect('https://'+domain+path,301);
     }
     return env.ASSETS.fetch(request);

@@ -53,8 +53,10 @@ assert.equal(titles.size,10);
 assert.ok((await (await get(main+'today')).text()).includes('id="reader"'));
 const guideKeys=['guide',...['calendar','tarot','dream','daily'].map(s=>'guide-'+s)];
 const sitemap=await (await get(main+'sitemap.xml')).text();
-assert.equal(sitemap.split('<loc>').length,17+guideKeys.length);
-for(const key of guideKeys){
+const reflectionKeys=['reflection',...(await import('./reflections.cjs')).default.map(x=>x.key)];
+assert.equal(reflectionKeys.length,61);
+assert.equal(sitemap.split('<loc>').length,17+guideKeys.length+reflectionKeys.length);
+for(const key of [...guideKeys,...reflectionKeys]){
  const url=main+key;
  const page=await (await get(url)).text();
  assert.ok(sitemap.includes('<loc>'+url+'</loc>'));
@@ -65,4 +67,6 @@ for(const key of guideKeys){
  assert.ok(preview.includes('noindex')&&!preview.includes('adsbygoogle.js'));
 }
 assert.ok(home.includes('href="./guide"'));
+assert.ok(home.includes('href="./reflection"'));
+assert.ok(read('public/reflection.js','utf8').includes('reflectionSave'));
 console.log('Validated 10 service hosts, existing sitemap, privacy markers and service scripts.');
