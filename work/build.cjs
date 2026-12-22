@@ -163,12 +163,19 @@ ${find?'':`<div class="rowLabel"><label for="hour">태어난 시간 <span>선택
 const dialog=`<dialog id="lookup" aria-labelledby="lookupTitle"><button class="close" aria-label="닫기" type="button">×</button><h2 id="lookupTitle">내 띠 찾기</h2><p>설날을 기준으로 태어난 해의 띠를 찾아드려요.</p><form autocomplete="off" novalidate>${input(true).replaceAll('birth','queryDate').replaceAll('warning','queryError')}<button class="cta">내 띠 확인하기 ${icon('next')}</button></form><div id="found" role="status"></div></dialog>`;
 const urls=[],pageTitles={};
 const {listing,publish}=require('./rooms.cjs')({preview,ext,icon,flower,hours,put,base});
+
+const guideData=require('./guides.cjs');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const guideHref=url=>url==='.'?'./':url;
+const guideLinks=()=>'<ul>'+guideData.pages.map(([key,title,desc])=>'<li><a href="./'+key+ext+'">'+esc(title)+'</a><p>'+esc(desc)+'</p></li>').join('')+'</ul>';
+const guideIntro=()=>'<section class="article info"><h2>'+guideData.hub+'</h2><p>'+esc(guideData.intro)+'</p><p><a href="./guide'+ext+'">전체 가이드 보기</a></p>'+guideLinks()+'</section>';
+
 function page(key,title,desc,body,category,tool=null){
  const url=tool&&!preview?tool.canonical:base+(key==='index'?'':key+ext);
  if(!tool||preview)urls.push(url);
  pageTitles[url]=title+' | 운세모아24';
  const root=tool&&!preview?base:'./';
- const nav=[[root,'신년운세'],[root+'today'+ext,'오늘의 운세'],[key==='index'?'#zodiac':root+'#zodiac','띠별 운세'],[key==='index'?'#services':root+'#services','전체 운세']];
+ const nav=[[root,'신년운세'],[root+'today'+ext,'오늘의 운세'],[key==='index'?'#zodiac':root+'#zodiac','띠별 운세'],[key==='index'?'#services':root+'#services','전체 운세'],[root+'guide'+ext,'이용 가이드']];
  const homeLogo=logo.replace('href="./"','href="'+root+'"');
  put(key+'.html',`<!doctype html>
 <html lang="ko"><head>
@@ -210,7 +217,7 @@ for (const today of [false,true]){
  <button class="cta">${today?'오늘의 운세 보기':'무료 신년운세 보기'} ${icon('next')}</button>
  <div class="note">${icon('lock')}입력한 정보는 저장하지 않아요</div></form></div></section>
  <section id="result" class="result wrap" hidden></section>${statsPrompt}`;
- page(today?'today':'index',today?'오늘의 운세 무료 보기 · 생년월일로 찾는 하루의 행운':'2027 무료 신년운세 · 정미년 월별 운세와 띠별 운세',today?'양력이나 음력 생년월일로 오늘의 운세를 확인해 보세요. 매일 달라지는 하루의 조언, 행운의 색과 숫자, 오늘 해 볼 작은 일을 무료로 알려 드려요.':'2027년 정미년 새해 운세를 무료로 확인하세요. 생년월일로 한 해의 총운, 연애운, 재물운, 직장운, 월별 풀이와 열두 띠의 계절별 운세를 만나보세요.',hero+listing()+cardList()+faq,+today);
+ page(today?'today':'index',today?'오늘의 운세 무료 보기 · 생년월일로 찾는 하루의 행운':'2027 무료 신년운세 · 정미년 월별 운세와 띠별 운세',today?'양력이나 음력 생년월일로 오늘의 운세를 확인해 보세요. 매일 달라지는 하루의 조언, 행운의 색과 숫자, 오늘 해 볼 작은 일을 무료로 알려 드려요.':'2027년 정미년 새해 운세를 무료로 확인하세요. 생년월일로 한 해의 총운, 연애운, 재물운, 직장운, 월별 풀이와 열두 띠의 계절별 운세를 만나보세요.',hero+listing()+cardList()+faq+guideIntro(),+today);
 }
 for(const [i,z] of zodiac.entries()){
  const years=Array.from({length:10},(_,j)=>2027-((2027-4-i)%12)-12*j);
@@ -226,6 +233,13 @@ page('about','서비스 소개와 운세 풀이 기준','운세모아24에서 �
 const privacyAds=preview?'':`<section><h2>Google 애드센스 광고</h2><p>운세 페이지는 Google 애드센스 광고 코드를 사용합니다. 방문 통계 동의와 별도로 Google 및 광고 파트너는 광고 게재, 효과 측정, 부정 사용 방지 등을 위해 쿠키와 기기 식별자, 접속 IP 주소, 방문 페이지 등의 정보를 처리할 수 있습니다. 광고 쿠키는 이 사이트와 다른 사이트에서의 방문 기록에 따라 맞춤 광고를 표시하는 데 사용될 수 있습니다. 운세 입력값은 광고 요청의 매개변수로 제공하지 않습니다.</p><p><a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google의 파트너 사이트 정보 사용 방법</a>과 <a href="https://myadcenter.google.com/?hl=ko">내 광고 센터</a>에서 자세한 내용과 맞춤 광고 설정을 확인할 수 있습니다. 브라우저 설정에서도 쿠키를 관리할 수 있습니다.</p></section>`;
 const privacyStats=analytics?`<section><h2>방문 통계 이용 동의</h2><p>동의한 경우에만 Google 애널리틱스 4를 불러와 페이지별 방문 통계를 확인합니다. Google이 쿠키 식별자, 페이지의 대표 주소와 제목, 접속 시각, 기기와 브라우저 정보 등을 처리합니다. 접속 과정에서 Google에 IP 주소가 전달될 수 있습니다. 생년월일, 태어난 시간, 이름, 검색어, 운세 결과와 주소의 검색 매개변수는 통계에 넣지 않습니다. 애널리틱스의 Google 신호 데이터와 광고 개인 최적화는 사용하지 않도록 설정했습니다.</p><p>통계 쿠키의 만료 기간은 최대 180일입니다. 동의 또는 거절 여부는 접속한 하위 도메인별로 변경하거나 브라우저의 사이트 데이터를 지울 때까지 이 기기의 로컬 저장소에 기억합니다. 거절해도 모든 기능을 이용할 수 있습니다. 하단의 ‘통계 쿠키 설정’에서 ‘거절’을 누르면 이후 집계를 중단하고 이 사이트의 통계 쿠키를 삭제합니다. 이미 전송한 기록은 이 설정으로 삭제되지 않습니다. 자세한 내용은 <a href="https://policies.google.com/privacy?hl=ko">Google 개인정보처리방침</a>을 참고하세요.</p></section>`:'';
 page('privacy','개인정보 안내','운세모아24에서 생년월일, 태어난 시간, 운세 결과와 공유 정보를 처리하는 방법을 안내합니다.',`<article class="article info"><h1>개인정보 안내</h1><section><h2>운세에 입력한 정보</h2><p>운세 풀이는 현재 기기의 브라우저에서 계산합니다. 이 안내는 운세모아24와 그 하위 도메인에 적용됩니다. 이름, 생년월일, 태어난 시간, 궁합을 볼 때 입력한 상대의 생일, 꿈 검색어를 운세모아24 서버로 보내거나 쿠키, 로컬 저장소에 기록하지 않습니다. 결과에서 ‘다시 보기’를 누르면 입력을 수정할 수 있고, ‘입력 지우기’를 누르면 화면의 입력과 결과를 지웁니다.</p></section><section><h2>저장과 공유</h2><p>카드 저장을 선택하면 운세 요약 이미지가 기기에 저장됩니다. 공유를 선택하면 운세 문구와 사이트 주소를 공유하거나 복사할 수 있습니다. 입력한 생년월일과 태어난 시간은 이미지와 공유 문구에 담지 않습니다. 공유 대상 서비스에는 해당 서비스의 개인정보 처리방침이 적용됩니다.</p></section>${privacyStats}${privacyAds}<section><h2>웹사이트 접속</h2><p>정식 사이트는 Cloudflare, 미리보기는 GitHub Pages가 제공합니다. 각 호스팅 사업자는 서비스 제공과 보안을 위해 접속 IP 주소, 브라우저 정보, 방문 경로와 시각 등의 접속 기록을 처리할 수 있습니다. 자세한 내용은 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>와 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>의 개인정보 처리방침에서 확인하세요.</p></section><a class="cta" href="./">홈으로 돌아가기</a></article>`,-1);
+
+page('guide',guideData.hub,guideData.intro,'<article class="article info"><h1>'+esc(guideData.hub)+'</h1><p>'+esc(guideData.intro)+'</p>'+guideLinks()+'</article>',4);
+for(const [key,title,desc,sections,links] of guideData.pages){
+ const body='<article class="article info"><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p>'+sections.map(([heading,copy])=>'<section><h2>'+esc(heading)+'</h2><p>'+esc(copy)+'</p></section>').join('')+'<section><h2>함께 이용하기</h2><ul>'+links.map(([url,label])=>'<li><a href="'+esc(guideHref(url))+'">'+esc(label)+'</a></li>').join('')+'</ul><p><a href="./guide'+ext+'">전체 이용 가이드</a></p></section></article>';
+ page(key,title,desc,body,4);
+}
+
 if(analytics){
  const args=JSON.stringify([measurementId,[...new Set(Object.keys(pageTitles).map(url=>new URL(url).origin))],pageTitles]).replaceAll('<','\\u003c');
  put('visit.html',`<!doctype html>

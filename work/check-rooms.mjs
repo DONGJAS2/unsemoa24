@@ -51,5 +51,18 @@ for(const {key,run,init} of items){
 }
 assert.equal(titles.size,10);
 assert.ok((await (await get(main+'today')).text()).includes('id="reader"'));
-assert.equal((await (await get(main+'sitemap.xml')).text()).split('<loc>').length,17);
+const guideKeys=['guide',...['calendar','tarot','dream','daily'].map(s=>'guide-'+s)];
+const sitemap=await (await get(main+'sitemap.xml')).text();
+assert.equal(sitemap.split('<loc>').length,17+guideKeys.length);
+for(const key of guideKeys){
+ const url=main+key;
+ const page=await (await get(url)).text();
+ assert.ok(sitemap.includes('<loc>'+url+'</loc>'));
+ assert.ok(page.includes('rel="canonical" href="'+url+'"')&&page.includes('<h1>'));
+ assert.ok(visit.includes('"'+url+'"'));
+ assert.equal((await get('https://tarot.unsemoa24.com/'+key)).headers.get('Location'),url);
+ const preview=read('_site/'+key+'.html','utf8');
+ assert.ok(preview.includes('noindex')&&!preview.includes('adsbygoogle.js'));
+}
+assert.ok(home.includes('href="./guide"'));
 console.log('Validated 10 service hosts, existing sitemap, privacy markers and service scripts.');
