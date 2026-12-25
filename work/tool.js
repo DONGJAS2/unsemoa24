@@ -52,6 +52,10 @@ function startTool(key, service) {
       }
       const html=service.run({form,data:new FormData(form),birth,second,hour,day,seed,pick});
       panel.innerHTML=html;
+      const note=document.createElement('p');
+      note.className='reading-context';
+      note.textContent=key==='saju'||key==='star'?'달력·전통 분류 계산과 재미용 창작 해석은 별개입니다. 표시된 유형을 성격이나 미래의 증거로 받아들이지 마세요.':'재미와 자기 성찰을 위한 창작 해석입니다. 중요한 결정의 근거로 사용하지 마세요.';
+      panel.append(note);
       const controls=document.createElement('div');
       controls.className='tool-controls';
       for(const [title,wipe] of [['다시 보기',false],['입력 지우기',true]]) {

@@ -24,7 +24,7 @@ for(const {key,run,init} of items){
  assert.ok(visit.includes('"'+url+'"'));
  const page=await (await get(url)).text();
  assert.ok(page.includes('rel="canonical" href="'+url+'"'));
- assert.ok(page.includes('id="toolForm"'));
+ assert.ok(page.includes('id="toolForm"')&&page.includes('guide-method')&&page.includes('창작'));
  assert.ok(page.includes('src="./'+file+'.js"'));
  assert.ok(!page.includes('noindex'));
  assert.ok(page.includes('adsbygoogle.js'));
@@ -51,11 +51,12 @@ for(const {key,run,init} of items){
 }
 assert.equal(titles.size,10);
 assert.ok((await (await get(main+'today')).text()).includes('id="reader"'));
-const guideKeys=['guide',...['calendar','tarot','dream','daily'].map(s=>'guide-'+s)];
+const guideKeys=['guide',...(await import('./guides.cjs')).default.pages.map(x=>x[0])];
 const sitemap=await (await get(main+'sitemap.xml')).text();
 const reflectionKeys=['reflection',...(await import('./reflections.cjs')).default.map(x=>x.key)];
 assert.equal(reflectionKeys.length,61);
-assert.equal(sitemap.split('<loc>').length,17+guideKeys.length+reflectionKeys.length);
+assert.equal(sitemap.split('<loc>').length,18+guideKeys.length+reflectionKeys.length);
+assert.ok(sitemap.includes('<loc>'+main+'en/</loc>'));
 for(const key of [...guideKeys,...reflectionKeys]){
  const url=main+key;
  const page=await (await get(url)).text();
@@ -67,6 +68,7 @@ for(const key of [...guideKeys,...reflectionKeys]){
  assert.ok(preview.includes('noindex')&&!preview.includes('adsbygoogle.js'));
 }
 assert.ok(home.includes('href="./guide"'));
+assert.ok(home.includes('href="./guide-method"')&&home.includes('창작 풀이'));
 assert.ok(home.includes('href="./reflection"'));
 assert.ok(read('public/reflection.js','utf8').includes('reflectionSave'));
 console.log('Validated 10 service hosts, existing sitemap, privacy markers and service scripts.');

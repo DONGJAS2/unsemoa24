@@ -156,3 +156,8 @@ aside p{margin-top:6px}
 @media(max-width:365px){.art{height:194px}.intro h1{font-size:35px}.intro p{font-size:14px}.switch button{padding:3px 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+/* A concise usage note appears close to the action and result it explains. */
+.reading-context{font-size:.92rem;line-height:1.65;color:#5f5042;padding:10px 12px;border:1px solid #dfd0c0;background:#fffdf9;border-radius:10px;margin:10px 0}
+.reading-context a{color:#87383a;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+form button:disabled{opacity:.65;cursor:not-allowed}

@@ -55,6 +55,7 @@ for(const f of $$('#reader,#lookup form')){
     const z=ZODIACS[dob.zodiac];
     $('#found').innerHTML='<a href="'+document.body.dataset.root+z.slug+PAGE_EXT+'">'+face(dob.zodiac)+'<strong>'+z.animal+'띠 운세 보기 →</strong></a>';
   });
+  f.querySelector('button[type=submit]').disabled=false;
 }
 function face(i){
   return '<span class="face" aria-hidden="true" style="background-position:'+(i%4)*100/3+'% '+Math.floor(i/4)*50+'%"></span>';
@@ -85,7 +86,7 @@ function showReading(dob,hour,refocus=true){
     return `<details ${i===0?'open':''}><summary><b>${i+1}월</b> ${m.title}</summary><p>${m.text}</p></details>`;
   }).join('');
   answer.innerHTML=`<article class="article"><div class="over">${label}</div><h1 tabindex="-1">${title}</h1>
-    <p class="lead">${text}</p><div class="lucky"><span>행운의 색 <b><i style="background:${hex}"></i>${color}</b></span><span>행운의 숫자 <b>${number}</b></span></div>
+    <p class="lead">${text}</p><p class="reading-context">재미용 창작 풀이 · ${daily?'한국 날짜 기준 매일 변경':'같은 생일과 시간에서 동일한 이야기'}. 실제 미래의 증거가 아니며 색과 숫자도 상징입니다. 중요한 결정은 실제 정보와 본인의 판단에 따라 주세요.</p><div class="lucky"><span>행운의 색 <b><i style="background:${hex}"></i>${color}</b></span><span>행운의 숫자 <b>${number}</b></span></div>
     <div class="actions"><button id="save">카드 저장</button><button id="send">결과 공유하기</button></div>
     ${daily?`<aside><b>오늘 해 볼 일</b><p>${day.tip}</p></aside>`:`<h2>올해의 운세</h2><div class="topics">${classic()}</div><h2>월별 운세</h2><div class="months">${months()}</div>`}
     <a class="more" href="./${z.slug}${PAGE_EXT}">${face(dob.zodiac)}<span>나의 띠<b>${z.animal}띠의 2027년 운세</b></span><span>→</span></a>

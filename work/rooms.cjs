@@ -26,7 +26,7 @@ function buildRooms({preview,ext,icon,flower,hours,put,base}){
       put(script,bundle);
       const body=`<div class="studio" data-tool="${key}"><div class="parlor"><div class="wrap tool-stage">
       <div class="tool-head"><a href="${preview?'./':base}#services" class="tool-home">← 운세 모아보기</a>
-      <div class="sigil">${art}</div><h1>${heading}</h1><p>${desc}</p></div>
+      <div class="sigil">${art}</div><h1>${heading}</h1><p>${desc}</p><p class="reading-context">${key==='saju'||key==='star'?'달력과 전통 분류를 계산하며 해석은 재미용 창작 풀이입니다.':'창작 상징과 이야기로, 미래·건강·금전·관계를 예측하거나 진단하지 않습니다.'} <a href="${preview?'./':base}guide-method${ext}">풀이 기준 보기</a></p></div>
       <form autocomplete="off" novalidate id="toolForm" method="post">
       ${needsBirth?birthday('one',key==='match'?'나의 생년월일':'생년월일'):''}
       ${key==='match'?birthday('two','상대 생년월일'):''}
